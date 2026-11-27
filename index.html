@@ -325,7 +325,8 @@
       color: white;
       border-color: var(--wine);
     }
-  </style>
+  </style> 
+  <link rel="manifest" href="./manifest.json">
 </head>
 <body>
 
@@ -792,6 +793,13 @@ document.getElementById('modal').addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeDay();
 });
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
 </script>
 </body>
 </html>
