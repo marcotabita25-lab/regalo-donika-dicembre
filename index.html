@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donika 🤍 — 24 ditë për ty</title>
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --cream: #fff8ed;
+      --rose: #d7a0a0;
+      --wine: #651f37;
+      --wine-dark: #4a1527;
+      --gold: #c6a15b;
+      --gold-light: #e6c88b;
+      --ink: #4c2932;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #fffaf3, #f3e1d8 65%, #ead0c9);
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      text-align: center;
+      padding: 36px 18px 20px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      color: var(--wine);
+      margin: 0;
+      letter-spacing: 0.04em;
+      text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    header p {
+      font-style: italic;
+      margin: 8px 0 0;
+      color: #8b5965;
+    }
+
+    .sub-tag {
+      font-size: 0.95rem;
+      margin-top: 4px;
+      color: var(--gold);
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* 3D Door Container */
+    .door-container {
+      perspective: 1000px;
+      height: 145px;
+      position: relative;
+    }
+
+    .door-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      border-radius: 14px;
+    }
+
+    /* Open state flip */
+    .door-container.opened .door-inner {
+      transform: rotateY(-140deg);
+    }
+
+    .door-front, .door-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Front Door Surface */
+    .door-front {
+      background: linear-gradient(145deg, #fffaf1, #f2d9d7);
+      color: var(--wine);
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(107, 41, 50, 0.12);
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+
+    .door-container:hover .door-front {
+      box-shadow: 0 8px 22px rgba(107, 41, 50, 0.25);
+    }
+
+    .num {
+      font-size: 2.2rem;
+      color: var(--gold);
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .door-front small {
+      font-style: italic;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.2;
+    }
+
+    .badge-opened {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.75rem;
+      background: rgba(198, 161, 91, 0.2);
+      color: var(--wine);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold);
+    }
+
+    .door-container.opened .badge-opened {
+      display: flex;
+    }
+
+    /* Inside the door (Back view revealed upon flip) */
+    .door-back {
+      background: linear-gradient(135deg, var(--wine), var(--wine-dark));
+      color: var(--cream);
+      transform: rotateY(180deg);
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    .door-back span {
+      font-size: 2rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    .door-back p {
+      font-size: 0.75rem;
+      margin: 4px 0 0;
+      color: var(--gold-light);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(0.95); }
+    }
+
+    /* Modal Styling */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 17, 27, 0.85);
+      backdrop-filter: blur(4px);
+      padding: 16px;
+      overflow: auto;
+      z-index: 100;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .paper {
+      max-width: 760px;
+      margin: 4vh auto;
+      background: var(--cream);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: clamp(20px, 5vw, 42px);
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    .close {
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      border: 0;
+      background: none;
+      font-size: 2rem;
+      color: var(--wine);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      transition: transform 0.2s;
+    }
+
+    .close:hover {
+      transform: scale(1.2);
+    }
+
+    .paper h2 {
+      color: var(--wine);
+      margin: 0 32px 6px 0;
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+    }
+
+    .subtitle {
+      font-style: italic;
+      color: #95606a;
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      border-bottom: 1px dashed var(--rose);
+      padding-bottom: 8px;
+    }
+
+    .letter {
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .photo {
+      margin: 24px 0;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      color: #91636a;
+      background: #fffdf8;
+    }
+
+    .photo input {
+      display: block;
+      margin: 12px auto;
+    }
+
+    .qrrow {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding: 16px;
+      background: #fdf5ea;
+      border-radius: 12px;
+      border: 1px solid var(--gold-light);
+    }
+
+    .qrrow img {
+      width: 140px;
+      height: 140px;
+      background: white;
+      border: 6px solid white;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .qrrow a {
+      color: var(--wine);
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #875966;
+      font-style: italic;
+    }
+
+    /* Reset Progress Button */
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #b88686;
+      color: #8b5965;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: var(--wine);
+      color: white;
+      border-color: var(--wine);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Donika 🤍</h1>
+    <p>24 ditë për ty · 24 giorni per te</p>
+    <p class="sub-tag">Il nostro piccolo dicembre d’amore</p>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Con tutto il mio amore, dal tuo Marco. ❤️
+    <br>
+    <button class="reset-btn" onclick="resetCalendar()">Ripristina Caselle</button>
+  </footer>
+
+  <!-- Modal Details -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <article class="paper">
+      <button class="close" aria-label="Chiudi" onclick="closeDay()">×</button>
+      <h2 id="title"></h2>
+      <p class="subtitle" id="sub"></p>
+      <div class="letter" id="letter"></div>
+      
+      <section class="photo">
+        <strong>📸 Il nostro ricordo</strong>
+        <p style="margin: 6px 0 0; font-size: 0.9rem;">Qui aggiungeremo la fotografia di questo giorno alla fine.</p>
+        <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+        <img id="preview" alt="Anteprima foto" style="display:none; max-width:100%; max-height:360px; border-radius:10px; margin-top:12px; border: 1px solid var(--gold);">
+        <button id="removePhotoBtn" onclick="removePhoto()" style="display:none; margin: 10px auto 0; background: #95606a; color: white; border: 0; padding: 6px 14px; border-radius: 8px; cursor: pointer;">Rimuovi foto salvata</button>
+      </section>
+
+      <div id="music"></div>
+    </article>
+  </div>
+
+<script>
+const days = [
+  ['Një udhëtim i vogël për ne', 'Un piccolo viaggio per noi', `Dashuria ime,
+
+Nuk di as nga t’ia filloj, sepse ka kaq shumë gjëra që dua të të them.
+
+Kam menduar gjatë se si të të surprizoja dhe në fund vendosa të të dhuroj diçka ndryshe: 24 ditë, 24 surpriza të vogla dhe 24 mundësi për të të kujtuar sa e rëndësishme je për mua.
+
+Do të doja që çdo mëngjes, kur të hapësh një kuti të re, të ndihesh pak më pranë meje. Edhe kur kilometra të tërë na ndajnë, dua të gjej një mënyrë për të të bërë ta ndjesh dashurinë time.
+
+Brenda do të gjesh fotografi, këngë, fjalë, kujtime dhe disa surpriza. Disa do të të bëjnë të buzëqeshësh, të tjera ndoshta do të të emocionojnë. Por të gjitha do të kenë diçka të përbashkët: do të flasin për ne.
+
+Ndonjëherë mendoj sa bukur është që të kam takuar. Mes gjithë njerëzve që mund të njihja, jeta më bëri të takoja pikërisht ty. Dhe nëse do të mund të kthehesha pas në kohë, do të zgjidhja përsëri të të njohja, të të prisja dhe të jetoja çdo moment që na solli deri këtu.
+
+Non posso prometterti di essere perfetto, ma posso prometterti che continuerò a impegnarmi per noi, ogni giorno.
+
+Nuk dua të të premtoj një histori perfekte, por dua të ndërtoj me ty një histori të vërtetë, plot dashuri, mirëkuptim dhe kujtime të bukura.
+
+Prandaj bëhu gati, zemra ime: për 24 ditët e ardhshme do të kesh një surprizë të vogël nga unë. Dhe mos guxo t’i hapësh të gjitha menjëherë, sepse të njoh!
+
+Të dua shumë, zemra ime. ❤️
+
+Dal tuo amore.`],
+  ['Buzëqeshja jote', 'Il tuo sorriso', `E di cosa mi piace più di tutto di te? Il tuo sorriso.
+
+Buzëqeshja jote ka një mënyrë të veçantë për të ma ndryshuar ditën. Edhe kur jam i lodhur, edhe kur nuk jam në humor, mjafton të të shoh duke buzëqeshur dhe gjithçka bëhet pak më e bukur.
+
+Ndoshta nuk ta them sa duhet, por buzëqeshja jote është një nga gjërat që dua më shumë tek ti.
+
+Mos harro kurrë të buzëqeshësh, sepse je shumë e bukur kur e bën. ❤️`],
+  ['Më mungon', 'Mi manchi', `Ka ditë kur distanca ndihet më shumë se zakonisht.
+
+Më mungon të të kem pranë, të të përqafoj pa pasur nevojë të shoh orën, të të puth dhe të kalojmë kohë bashkë edhe pa bërë asgjë të veçantë.
+
+Ndonjëherë do të doja thjesht të isha pranë teje, të të shikoja dhe të të thosha: «Jam këtu».
+
+La distanza non cambia quello che provo per te. Mi fa soltanto desiderare ancora di più il momento in cui potrò riabbracciarti.
+
+Të më mungosh do të thotë të të dua edhe kur nuk je pranë. ❤️`],
+  ['Takimi ynë i parë', 'Il nostro primo incontro', `A volte penso a quel giorno a Catania, alla spiaggia e a come tutto è iniziato.
+
+Kush do ta kishte menduar se një takim, një ditë dhe një moment i thjeshtë do të bëheshin pjesë kaq e rëndësishme e jetës sime?
+
+Nuk e dija atëherë se sa shumë do të bëheshe për mua. Nuk e dija se do të filloja të të mendoja kaq shpesh dhe të dëshiroja të kaloja kaq shumë momente me ty.
+
+Por sot, nëse do të më duhej të zgjidhja përsëri, do të zgjidhja të njëjtin plazh, të njëjtën ditë dhe të njëjtin takim.
+
+Sepse aty filloi historia jonë. ❤️`],
+  ['Gjërat e vogla', 'Le piccole cose', `Nuk janë gjithmonë gjërat e mëdha ato që e bëjnë dashurinë të veçantë.
+
+Ndonjëherë janë një mesazh i papritur, një telefonatë, një përqafim i gjatë, një pyetje e thjeshtë si «A je mirë?».
+
+Janë momentet kur qeshim për gjëra pa kuptim, kur flasim për gjithçka dhe kur ndihemi mirë vetëm sepse jemi bashkë.
+
+Dua të vazhdojmë të krijojmë këto momente të vogla, sepse për mua ato kanë një vlerë të jashtëzakonshme.
+
+La felicità, con te, è fatta anche di cose semplici. ❤️`],
+  ['Dua të të njoh gjithmonë', 'Voglio conoscerti sempre di più', `Dua të njoh çdo pjesë tënden.
+
+Dua të di çfarë të bën të lumtur, çfarë të shqetëson, çfarë të frikëson dhe çfarë ëndërron për të ardhmen.
+
+Dua të njoh edhe ato anë të tuat që ndoshta nuk ia tregon lehtë askujt.
+
+Nuk dua të njoh vetëm ditët e tua të bukura. Dua të jem pranë teje edhe në ditët kur nuk je mirë.
+
+Sepse të dua ty, jo vetëm versionin tënd më të lumtur.`],
+  ['Ti je zgjedhja ime', 'Tu sei la mia scelta', `Në jetë do të kemi ditë të bukura dhe ditë më të vështira. Do të kemi momente kur do të kuptohemi menjëherë dhe ndoshta edhe momente kur do ta kemi më të vështirë.
+
+Por dua të dish një gjë: unë dua të të zgjedh çdo ditë.
+
+Dua të flasim, të dëgjojmë njëri-tjetrin dhe të mos lejojmë krenarinë të jetë më e fortë se dashuria jonë.
+
+Non voglio avere sempre ragione. Voglio che impariamo a capirci.
+
+Dua që të jemi një ekip. ❤️`],
+  ['Milano, një kujtim ynë', 'Milano, un nostro ricordo', `Mbaj mend kur erdha të të takoja në Milano.
+
+Për dikë tjetër mund të ketë qenë thjesht një udhëtim, por për mua ishte shumë më tepër.
+
+Ishte mundësia për të qenë pranë teje, për të kaluar kohë bashkë dhe për të krijuar një tjetër kujtim që do ta mbaj gjithmonë në zemër.
+
+Më pëlqen të mendoj se, pavarësisht distancave dhe udhëtimeve, gjithmonë gjejmë një mënyrë për t’u takuar.
+
+Dhe shpresoj që të kemi edhe shumë qytete të tjera për të zbuluar së bashku. ❤️`],
+  ['Je lumturia ime', 'Sei la mia felicità', `Nuk dua të them se ti je arsyeja e vetme e lumturisë sime, por je një pjesë shumë e bukur e saj.
+
+Më bën të lumtur mënyra si më shikon, si më flet, si qesh dhe si më bën të ndihem kur jemi bashkë.
+
+Ka diçka tek ti që nuk di ta shpjegoj plotësisht, por e ndiej çdo ditë.
+
+Je një nga gjërat më të bukura që më ka sjellë jeta.
+
+Të dua, zemra ime. ❤️`],
+  ['Edhe në ditët e vështira', 'Anche nei giorni difficili', `Amore, voglio che tu sappia che non devi fingere di stare bene con me.
+
+Nëse je e trishtuar, dua të ma thuash. Nëse diçka të shqetëson, dua të flasim. Nëse ke nevojë për pak kohë, dua ta kuptoj.
+
+Nuk dua që mes nesh të ketë gjëra të fshehura apo fjalë të pathëna që na largojnë.
+
+Dua të jemi të sinqertë me njëri-tjetrin, edhe kur e vërteta nuk është gjithmonë e lehtë.
+
+Dua të jem personi me të cilin mund të flasësh për gjithçka.`],
+  ['Një përqafim që mungon', 'Un abbraccio che mi manca', `Nëse sot do të mund të të kërkoja vetëm një gjë, do të ishte një përqafim.
+
+Jo një përqafim i shpejtë, por një nga ata që zgjasin, ku nuk kemi nevojë të themi asgjë.
+
+Dua të të mbaj pranë vetes dhe për disa çaste të harrojmë gjithçka tjetër.
+
+Non immagini quanto mi manchino i tuoi abbracci.
+
+Deri atëherë, po të dërgoj një përqafim të madh, edhe nëse duhet të kalojë shumë kilometra për të të arritur. ❤️`],
+  ['Napoli dhe ne', 'Napoli e noi', `Fundjava jonë në Napoli është një tjetër kujtim që dua ta ruaj gjithmonë.
+
+Më pëlqen të mendoj për vendet ku kemi qenë, për momentet që kemi kaluar dhe për të gjitha gjërat e vogla që e bënë atë udhëtim tonin.
+
+Nuk ka rëndësi vetëm qyteti ku shkojmë, por personi që kam pranë ndërsa e zbuloj.
+
+Dhe unë dua të zbuloj shumë vende të tjera me ty.
+
+Il mondo è più bello quando lo scopro insieme a te. ❤️`],
+  ['Ne të dy kundër problemit', 'Noi due contro il problema', `Dua të mësojmë të flasim gjithmonë më mirë me njëri-tjetrin.
+
+Nuk dua që çdo mosmarrëveshje të kthehet në një debat. Dua të mësojmë të dëgjojmë, të kuptojmë dhe të gjejmë zgjidhje së bashku.
+
+Nuk dua që ti të ndihesh vetëm në një problem që na përket të dyve.
+
+Dua të jemi në të njëjtën anë, sepse dashuria nuk duhet të jetë një garë se kush ka të drejtë.
+
+Noi due contro il problema, mai uno contro l’altro. ❤️`],
+  ['Bukuria jote', 'La tua bellezza', `Je e bukur, Donika. Por nuk dua të flas vetëm për pamjen tënde.
+
+Më pëlqen mënyra si je, mënyra si qesh, mënyra si sillesi dhe ato detaje të vogla që ndoshta ti vetë nuk i vëren.
+
+Më pëlqen kur je spontane, kur bën shaka dhe kur më tregon anën tënde më të ëmbël.
+
+Dua të të kujtoj se nuk ke nevojë të jesh ndryshe për të qenë e veçantë.
+
+Për mua, je e bukur ashtu siç je. ❤️`],
+  ['Do të zgjidhja përsëri ty', 'Ti sceglierei ancora', `Nëse do të mund të kthehesha në fillim të historisë sonë, duke ditur gjithçka që di sot, përsëri do të të zgjidhja ty.
+
+Do të pranoja përsëri pritjet, udhëtimet, kilometrat dhe të gjitha momentet që na kanë sjellë deri këtu.
+
+Sepse çdo gjë ka pasur kuptim nëse më ka çuar drejt teje.
+
+Nuk e di çfarë na pret përpara, por e di që dua të vazhdoj ta zbuloj me ty.
+
+Ti sceglierei ancora, senza pensarci due volte. ❤️`],
+  ['Dua të njoh botën tënde', 'Voglio conoscere il tuo mondo', `Ka qualcosa che voglio fare con tutto il cuore: të njoh gjithnjë e më shumë kulturën tënde.
+
+Dua të mësoj gjuhën tënde, të kuptoj traditat e tua, të dëgjoj historitë e tua dhe të vizitoj vendin tënd.
+
+Dua të njoh atë pjesë të jetës sate që ekzistonte përpara se të takoheshim.
+
+Sepse kur dua një person, dua të njoh edhe botën që e ka bërë atë person të jetë kështu.
+
+Dua të më mësosh shqip, edhe nëse në fillim do të bëj shumë gabime! ❤️`],
+  ['Faleminderit që je ti', 'Grazie per essere te stessa', `Faleminderit që je pjesë e jetës sime.
+
+Faleminderit për momentet e bukura, për buzëqeshjet, për përqafimet dhe për gjithçka që më jep edhe pa e kuptuar.
+
+Nuk dua që të mendosh se i marr si të mirëqena gjërat që bën për mua.
+
+I vlerësoj dhe dua të të tregoj çdo ditë se sa e rëndësishme je.
+
+Grazie per essere entrata nella mia vita e per aver portato qualcosa di speciale.
+
+Jam shumë i lumtur që të kam. ❤️`],
+  ['Ëndrrat tona', 'I nostri sogni', `Dua të kemi ëndrra së bashku.
+
+Dua të flasim për vendet që duam të vizitojmë, për gjërat që duam të bëjmë dhe për momentet që shpresojmë të jetojmë.
+
+Nuk dua të mendojmë vetëm për takimin e ardhshëm, por edhe për të gjitha mundësitë që mund të kemi përpara.
+
+Ndoshta nuk do të jetë gjithmonë e lehtë, por do të ishte bukur të ndërtonim diçka që na bën të dyve të lumtur.
+
+Ho voglia di vivere ancora tantissime cose insieme a te. ❤️`],
+  ['Ti je në mendimet e mia', 'Sei nei miei pensieri', `Edhe në ditët e mia më të zakonshme, ti gjen gjithmonë një vend në mendimet e mia.
+
+Mund të jem duke bërë diçka krejt tjetër dhe papritur të më kujtohet një moment me ty, një fjali që më ke thënë ose një buzëqeshje e jotja.
+
+Ndonjëherë dua të të shkruaj vetëm për të të thënë se po mendoj për ty.
+
+Nuk ka gjithmonë nevojë për një arsye të madhe.
+
+Thjesht më mungon dhe dua të të kujtoj se je e rëndësishme për mua. ❤️`],
+  ['Një histori që vazhdon', 'Una storia che continua', `Shiko sa shumë gjëra kemi përjetuar deri tani.
+
+Takimi ynë i parë, udhëtimet, momentet në shtëpi, të qeshurat dhe të gjitha kujtimet që kemi krijuar.
+
+Por gjëja më e bukur është se historia jonë nuk mbaron këtu.
+
+Kemi ende shumë ditë për të jetuar, shumë vende për të parë dhe shumë kujtime për të krijuar.
+
+Dua që një ditë të shohim pas dhe të themi: «Sa shumë gjëra të bukura kemi kaluar bashkë».`],
+  ['Dashuria ime për ty', 'Il mio amore per te', `Nuk e di nëse arrij gjithmonë ta shpreh siç duhet atë që ndiej për ty.
+
+Ndonjëherë fjalët nuk mjaftojnë dhe ndonjëherë mund të mos jem aq i mirë sa dua të jem në mënyrën si ta tregoj dashurinë time.
+
+Por dua të dish se ndjenjat e mia janë të sinqerta.
+
+Dua të të dua me respekt, me durim, me kujdes dhe me vepra, jo vetëm me fjalë.
+
+Voglio dimostrarti il mio amore, non soltanto raccontartelo. ❤️`],
+  ['Deri në përqafimin tjetër', 'Fino al prossimo abbraccio', `Çdo herë që ndahemi pas një takimi, filloj të pres momentin kur do të shihemi përsëri.
+
+Nuk është e lehtë të të them mirupafshim kur ajo që dua është të qëndroj edhe pak me ty.
+
+Por çdo ndarje më kujton sa shumë rëndësi kanë momentet tona së bashku.
+
+Dhe unë mezi pres ditën kur nuk do të duhet të numërojmë kaq shumë ditët deri në takimin tjetër.
+
+Deri atëherë, ruaje një përqafim për mua. ❤️`],
+  ['Një premtim', 'Una promessa', `Nuk dua të të premtoj gjëra të pamundura.
+
+Dua të të premtoj diçka më të vërtetë: do të përpiqem të jem një person më i mirë për veten time dhe për ne.
+
+Do të përpiqem të të dëgjoj më shumë, të të kuptoj më mirë dhe të mos harroj kurrë se edhe ndjenjat e tua kanë rëndësi.
+
+Dua të ndërtojmë një marrëdhënie ku të dy ndihemi të lirë të flasim, të qeshim, të ëndërrojmë dhe të jemi vetvetja.
+
+Nuk premtoj përsosmëri. Premtoj sinqeritet dhe përkushtim.`],
+  ['Ti je dhurata ime', 'Tu sei il mio regalo', `Dashuria ime,
+
+Kemi arritur në ditën e fundit të këtij kalendari, por shpresoj që kjo të jetë vetëm një nga shumë gjërat e bukura që do të ndajmë së bashku.
+
+E nisa këtë kalendar me dëshirën për të të surprizuar, por në të vërtetë çdo ditë më dha një mundësi tjetër për të të treguar sa shumë rëndësi ke për mua.
+
+Nuk ka dhuratë që mund të përmbledhë gjithçka që ndiej. Nuk ka fotografi që mund të tregojë çdo kujtim dhe nuk ka këngë që mund të shpjegojë plotësisht atë që kam në zemër.
+
+Por shpresoj që në këto 24 ditë të kesh ndier, qoftë edhe pak, sa shumë të dua.
+
+Dua të vazhdojmë të krijojmë kujtime, të udhëtojmë, të qeshim, të mësojmë nga njëri-tjetri dhe të ndërtojmë diçka të bukur.
+
+Faleminderit që je pjesë e jetës sime. Faleminderit që je Donika.
+
+Nëse do të më duhej të zgjidhja përsëri, do të zgjidhja ty. Gjithmonë ty.
+
+Të dua shumë, zemra ime.
+
+Gëzuar Krishtlindjet, dashuria ime. ❤️
+
+Con tutto il mio amore, dal tuo Marco.`]
+];
+
+const songs = {
+  3: 'Me Mungon',
+  7: 'Baby',
+  9: 'Ancora',
+  13: "A m'foli mu",
+  15: 'Maledetta Primavera',
+  18: 'Ama Do Love',
+  21: 'Risk It All'
+};
+
+// Retrieve opened days & photos from LocalStorage
+let openedDays = JSON.parse(localStorage.getItem('donika_opened_days') || '[]');
+let savedPhotos = JSON.parse(localStorage.getItem('donika_photos') || '{}');
+let currentDayOpened = null;
+
+const grid = document.getElementById('grid');
+
+days.forEach((d, i) => {
+  const dayNum = i + 1;
+  const isOpened = openedDays.includes(dayNum);
+
+  const container = document.createElement('div');
+  container.className = `door-container ${isOpened ? 'opened' : ''}`;
+  container.id = `door-${dayNum}`;
+
+  container.innerHTML = `
+    <div class="door-inner" onclick="handleDoorClick(${dayNum})">
+      <div class="door-front">
+        <span class="badge-opened">✓</span>
+        <span class="num">${dayNum}</span>
+        <strong>Dicembre</strong>
+        <small>${d[0]}</small>
+      </div>
+      <div class="door-back">
+        <span>❤️</span>
+        <p>Apri la lettera</p>
+      </div>
+    </div>
+  `;
+
+  grid.appendChild(container);
+});
+
+function handleDoorClick(n) {
+  const container = document.getElementById(`door-${n}`);
+  
+  // Save state if first time opening
+  if (!openedDays.includes(n)) {
+    openedDays.push(n);
+    localStorage.setItem('donika_opened_days', JSON.stringify(openedDays));
+    container.classList.add('opened');
+  }
+
+  // Trigger celebration confetti
+  triggerConfetti();
+
+  // Delay modal slightly to enjoy door flipping animation
+  setTimeout(() => {
+    openDay(n);
+  }, 400);
+}
+
+function triggerConfetti() {
+  if (typeof confetti === 'function') {
+    confetti({
+      particleCount: 70,
+      spread: 60,
+      origin: { y: 0.7 },
+      colors: ['#c6a15b', '#651f37', '#d7a0a0', '#ffffff']
+    });
+  }
+}
+
+function openDay(n) {
+  currentDayOpened = n;
+  const d = days[n - 1];
+  document.getElementById('title').textContent = `🎄 ${n} DICEMBRE — ${d[0]}`;
+  document.getElementById('sub').textContent = d[1];
+  document.getElementById('letter').textContent = d[2];
+  
+  // Reset and load the photo for this day:
+  // priority = photo saved locally by the user, otherwise the bundled photo in the "foto" folder
+  const img = document.getElementById('preview');
+  const removeBtn = document.getElementById('removePhotoBtn');
+  document.getElementById('photoInput').value = '';
+
+  img.onerror = function() {
+    img.style.display = 'none';
+    img.removeAttribute('src');
+    removeBtn.style.display = 'none';
+  };
+  img.onload = function() {
+    img.style.display = 'block';
+    removeBtn.style.display = savedPhotos[n] ? 'inline-block' : 'none';
+  };
+
+  if (savedPhotos[n]) {
+    img.src = savedPhotos[n];
+  } else {
+    img.src = n + '.jpg';
+  }
+
+  // Render Music & QR Code if available
+  const m = document.getElementById('music');
+  if (songs[n]) {
+    const q = encodeURIComponent(songs[n] + ' official music video YouTube');
+    const url = 'https://www.youtube.com/results?search_query=' + q;
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
+    
+    m.innerHTML = `
+      <div class="qrrow">
+        <img alt="QR code YouTube ${songs[n]}" src="${qr}">
+        <div>
+          <strong>🎵 ${songs[n]}</strong>
+          <p style="margin: 6px 0 10px;">Scansiona il QR code per trovare la canzone su YouTube.</p>
+          <a href="${url}" target="_blank" rel="noopener">Apri direttamente su YouTube →</a>
+        </div>
+      </div>`;
+  } else {
+    m.innerHTML = '';
+  }
+
+  document.getElementById('modal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDay() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+  currentDayOpened = null;
+}
+
+function handlePhotoUpload(e) {
+  const f = e.target.files[0];
+  if (!f || !currentDayOpened) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const base64Image = evt.target.result;
+    const img = document.getElementById('preview');
+    img.src = base64Image;
+    img.style.display = 'block';
+    document.getElementById('removePhotoBtn').style.display = 'inline-block';
+
+    // Save permanently in localStorage
+    savedPhotos[currentDayOpened] = base64Image;
+    try {
+      localStorage.setItem('donika_photos', JSON.stringify(savedPhotos));
+    } catch (err) {
+      console.warn('Spazio di archiviazione locale insufficiente per immagini di grandi dimensioni.');
+    }
+  };
+  reader.readAsDataURL(f);
+}
+
+function removePhoto() {
+  if (!currentDayOpened) return;
+  delete savedPhotos[currentDayOpened];
+  localStorage.setItem('donika_photos', JSON.stringify(savedPhotos));
+
+  const img = document.getElementById('preview');
+  img.src = '';
+  img.style.display = 'none';
+  document.getElementById('removePhotoBtn').style.display = 'none';
+  document.getElementById('photoInput').value = '';
+}
+
+function resetCalendar() {
+  if (confirm('Vuoi davvero ripristinare tutte le caselle e rimuovere le foto salvate?')) {
+    localStorage.removeItem('donika_opened_days');
+    localStorage.removeItem('donika_photos');
+    openedDays = [];
+    savedPhotos = {};
+    document.querySelectorAll('.door-container').forEach(el => el.classList.remove('opened'));
+  }
+}
+
+// Close Modal Events
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id === 'modal') closeDay();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDay();
+});
+</script>
+</body>
+</html>
