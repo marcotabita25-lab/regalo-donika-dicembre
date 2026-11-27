@@ -1,0 +1,8 @@
+{
+  "name": "Donika 🤍",
+  "short_name": "Donika",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8eee5",
+  "theme_color": "#6b2639"
+}
